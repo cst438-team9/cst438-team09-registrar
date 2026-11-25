@@ -39,7 +39,24 @@ public class StudentController {
 		// of the logged in student.
 		// Return a list of EnrollmentDTO.
 
-      return null;
+       User student = userRepository.findByEmail(principal.getName());
+
+       if (student == null) {
+           throw new ResponseStatusException(
+                   HttpStatus.NOT_FOUND, "Student not found");
+       }
+
+       List<Enrollment> enrollments =
+               enrollmentRepository.findByYearAndSemesterOrderByCourseId(
+                       year, semester, student.getId());
+
+       List<EnrollmentDTO> result = new ArrayList<>();
+
+       for (Enrollment enrollment : enrollments) {
+           result.add(toDTO(enrollment));
+       }
+
+       return result;
    }
 
    // return transcript for student
@@ -51,7 +68,51 @@ public class StudentController {
 		// method to retrive the enrollments given the id 
 		// of the logged in student.
 		// Return a list of EnrollmentDTO.
-		
-        return null;
+
+        User student = userRepository.findByEmail(principal.getName());
+
+        if (student == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Student not found");
+        }
+
+        List<Enrollment> enrollments =
+                enrollmentRepository.findEnrollmentsByStudentIdOrderByTermId(
+                        student.getId());
+
+        List<EnrollmentDTO> result = new ArrayList<>();
+
+        for (Enrollment enrollment : enrollments) {
+            result.add(toDTO(enrollment));
+        }
+
+        return result;
+    }
+
+    // convert enrollment entity to DTO
+    private EnrollmentDTO toDTO(Enrollment enrollment) {
+
+        User student = enrollment.getStudent();
+        Section section = enrollment.getSection();
+        Course course = section.getCourse();
+        Term term = section.getTerm();
+
+        return new EnrollmentDTO(
+                enrollment.getEnrollmentId(),
+                enrollment.getGrade(),
+                student.getId(),
+                student.getName(),
+                student.getEmail(),
+                course.getCourseId(),
+                course.getTitle(),
+                section.getSectionId(),
+                section.getSectionNo(),
+                section.getBuilding(),
+                section.getRoom(),
+                section.getTimes(),
+                course.getCredits(),
+                term.getYear(),
+                term.getSemester()
+        );
     }
 }

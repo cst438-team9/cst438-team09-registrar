@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class AssignmentControllerSystemTest {
 
-  static final String CHROME_DRIVER_FILE_LOCATION =  "C:/Users/nayen/OneDrive/Documents/School/CSUMB/CST 438/chromedriver-win64/chromedriver.exe";
+  static final String CHROME_DRIVER_FILE_LOCATION =  "C:/chromedriver-win64/chromedriver.exe";
 
   static final String URL = "http://localhost:5173";  //dev server
 

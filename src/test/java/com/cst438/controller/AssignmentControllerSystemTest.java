@@ -21,7 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class AssignmentControllerSystemTest {
   static final String URL = "http://localhost:5173";  //dev server
-  static final int DELAY = 2000;
   WebDriver driver;
 
   Wait<WebDriver> wait;
@@ -37,7 +36,7 @@ public class AssignmentControllerSystemTest {
 
     // start the driver
     driver = new ChromeDriver(ops);
-    wait = new WebDriverWait(driver, Duration.ofSeconds(2));
+    wait = new WebDriverWait(driver, Duration.ofSeconds(5));
     driver.get(URL);
   }
 
@@ -59,7 +58,7 @@ public class AssignmentControllerSystemTest {
 
     //wait until instructor is logged in
     wait.until(ExpectedConditions.visibilityOfElementLocated(
-        By.id("year"))).clear();
+        By.id("year")));
     // enter year and semester
     driver.findElement(By.id("year")).clear();
     driver.findElement(By.id("year")).sendKeys("2025");

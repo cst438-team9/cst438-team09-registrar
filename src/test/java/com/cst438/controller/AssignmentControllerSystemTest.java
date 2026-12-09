@@ -8,6 +8,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Wait;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -19,11 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class AssignmentControllerSystemTest {
-
-  static final String CHROME_DRIVER_FILE_LOCATION =  "C:/chromedriver-win64/chromedriver.exe";
-
   static final String URL = "http://localhost:5173";  //dev server
-
   static final int DELAY = 2000;
   WebDriver driver;
 
@@ -35,14 +32,11 @@ public class AssignmentControllerSystemTest {
   public void setUpDriver() throws Exception {
 
     // set properties required by Chrome Driver
-    System.setProperty(
-        "webdriver.chrome.driver", CHROME_DRIVER_FILE_LOCATION);
     ChromeOptions ops = new ChromeOptions();
     ops.addArguments("--remote-allow-origins=*");
 
     // start the driver
     driver = new ChromeDriver(ops);
-    driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(2));
     wait = new WebDriverWait(driver, Duration.ofSeconds(2));
     driver.get(URL);
   }
@@ -63,26 +57,30 @@ public class AssignmentControllerSystemTest {
     driver.findElement(By.id("password")).sendKeys("ted2025");
     driver.findElement(By.id("loginButton")).click();
 
+    //wait until instructor is logged in
+    wait.until(ExpectedConditions.visibilityOfElementLocated(
+        By.id("year"))).clear();
     // enter year and semester
     driver.findElement(By.id("year")).clear();
     driver.findElement(By.id("year")).sendKeys("2025");
     driver.findElement(By.id("semester")).clear();
     driver.findElement(By.id("semester")).sendKeys("Fall");
     driver.findElement(By.id("selectTermButton")).click();
-    Thread.sleep(DELAY);
 
-    // find section CST599
-    WebElement we = driver.findElement(By.xpath("//tr[./td[text()='cst599']]"));
+    // wait until sections appear and then find section CST599
+    WebElement we = wait.until(ExpectedConditions.visibilityOfElementLocated(
+            By.xpath("//tr[./td[text()='cst599']]")));
     assertNotNull(we);
 
     // view assignments for CST599
     we.findElement(By.id("assignmentsLink")).click();
-    Thread.sleep(DELAY);
 
     // add a new assignment
-    driver.findElement(By.id("addAssignmentButton")).click();
+    wait.until(ExpectedConditions.elementToBeClickable(
+        By.id("addAssignmentButton"))).click();
 
-    WebElement dialog = driver.findElement(By.cssSelector("dialog[open]"));
+    WebElement dialog = wait.until(ExpectedConditions.visibilityOfElementLocated(
+            By.cssSelector("dialog[open]")));
 
     // enter assignment title and due date
     dialog.findElement(By.id("assignmentTitle")).sendKeys(title);
@@ -90,23 +88,27 @@ public class AssignmentControllerSystemTest {
 
     // save assignment and close dialog
     dialog.findElement(By.id("saveButton")).click();
-    Thread.sleep(DELAY);
+    wait.until(ExpectedConditions.visibilityOfElementLocated(
+        By.xpath("//dialog[@open]//*[contains(text(), 'Assignment added.')]")));
+
 
     dialog.findElement(By.id("closeButton")).click();
-    Thread.sleep(DELAY);
+    wait.until(ExpectedConditions.invisibilityOfElementLocated(
+        By.cssSelector("dialog[open]")));
 
     // verify that the new assignment appears on the page
-    we = driver.findElement(By.xpath("//tr[./td[text()='" + title + "']]"));
+    we = wait.until(ExpectedConditions.visibilityOfElementLocated(
+        By.xpath("//tr[./td[text()='" + title + "']]")));
     assertNotNull(we, "New assignment does not appear on assignments page");
 
     // select new assignment for grading
     we.findElement(By.id("gradeButton")).click();
-    Thread.sleep(DELAY);
-
-    dialog = driver.findElement(By.cssSelector("dialog[open]"));
+    dialog = wait.until(ExpectedConditions.visibilityOfElementLocated(
+            By.cssSelector("dialog[open]")));
 
     // find score inputs for the three students
-    List<WebElement> scores = dialog.findElements(By.cssSelector("input[type='number']"));
+    List<WebElement> scores = wait.until(ExpectedConditions.numberOfElementsToBe(
+            By.cssSelector("dialog[open] input[type='number']"), 3));
     assertEquals(3, scores.size());
 
     // enter scores for each student
@@ -121,18 +123,22 @@ public class AssignmentControllerSystemTest {
 
     // save grades and close dialog
     dialog.findElement(By.xpath(".//button[text()='Save']")).click();
-    Thread.sleep(DELAY);
+    wait.until(ExpectedConditions.visibilityOfElementLocated(
+            By.xpath("//dialog[@open]//*[text()='grades saved']")));
+
     dialog.findElement(By.xpath(".//button[text()='Close']")).click();
-    Thread.sleep(DELAY);
+    wait.until(ExpectedConditions.invisibilityOfElementLocated(
+        By.cssSelector("dialog[open]")));
 
     // select the assignment for grading again
     we = driver.findElement(By.xpath("//tr[./td[text()='" + title + "']]"));
     we.findElement(By.id("gradeButton")).click();
-    Thread.sleep(DELAY);
-    dialog = driver.findElement(By.cssSelector("dialog[open]"));
+    dialog = wait.until(ExpectedConditions.visibilityOfElementLocated(
+            By.cssSelector("dialog[open]")));
 
-    // retrieve the saved scores
-    scores = dialog.findElements(By.cssSelector("input[type='number']"));
+    // wait for the three saved score inputs
+    scores = wait.until(ExpectedConditions.numberOfElementsToBe(
+            By.cssSelector("dialog[open] input[type='number']"), 3));
 
     // verify that the grades were saved correctly
     assertEquals(3, scores.size());
